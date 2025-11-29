@@ -17,10 +17,10 @@ int main() {
         std::cout << test.first[0] << "," << test.first[1] << " -> " << result << std::endl;
     }
 
-    for (int epoch = 0; epoch < 30000; epoch++) {
+    for (int epoch = 0; epoch < 30001; epoch++) {
         net.learn(xor_data);
 
-        if (epoch % 1000 == 0) {
+        if (epoch % 5000 == 0) {
             double total_error = 0;
             for (const auto& test : xor_data) {
                 double output = net.run(test.first);
