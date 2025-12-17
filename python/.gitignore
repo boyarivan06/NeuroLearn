@@ -1,0 +1,8 @@
+.idea
+neuro_lib/__pycache/
+__pycache__
+.DS_Store
+img/
+*.gif
+*.png
+res/

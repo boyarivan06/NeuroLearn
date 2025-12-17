@@ -4,7 +4,7 @@
 
 #include "Axon.h"
 
-#include "Neuron.h"
+#include "../Neuron.h"
 
 Axon::Axon(const std::shared_ptr<Neuron> &_root, double _weight) {
     root = _root;

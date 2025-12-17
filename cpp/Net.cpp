@@ -1,4 +1,4 @@
-#include "Net.h"
+#include "../Net.h"
 #include <chrono>
 
 Net::Net(int inp_cnt, int hidden, int neurons_on_hidden) :

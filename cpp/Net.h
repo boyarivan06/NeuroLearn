@@ -2,7 +2,7 @@
 #include <vector>
 #include <memory>
 #include <random>
-#include "Neuron.h"
+#include "../Neuron.h"
 
 class Net {
 private:
