@@ -1,5 +1,5 @@
 #include <iostream>
-#include "../Net.h"
+#include "Net.h"
 
 int main() {
     auto net = Net(2, 2, 4);

@@ -77,6 +77,7 @@ class Net:
                 delta = deltas[i]
                 for axon in neuron.inputs:
                     axon.weight += self.learning_rate * delta * axon.root.value
+
                 neuron.bias += self.learning_rate * delta
 
         errors = [target_data[i] - res[i] for i in range(len(res))]

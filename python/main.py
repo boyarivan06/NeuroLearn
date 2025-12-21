@@ -13,7 +13,7 @@ images = [Image.open("img/1.png"), Image.open("img/2.png"), Image.open("img/3.pn
 targets = [[1,0,0,0], [0,1,0,0], [0,0,1,0], [0,0,0,1], [1,0,0,0], [0,1,0,0], [0,0,1,0], [0,0,0,1]]
 data = [img_to_data(img) for img in images]
 img_net = Net(inputs_count=len(data[0]), hidden_layers_count=1, neurons_per_layer=10, outputs_count=4, learning_rate=1)
-for i in range(10000):
+for i in range(100000):
     mst = img_net.learn(data[i%4], targets[i%4])
     if i % 1000 == 0:
         print(f"epoch {i}, MST = {mst}")
