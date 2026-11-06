@@ -125,7 +125,6 @@ class Net:
         layer_weights = {}
         layer_edges = {}
 
-        # Настройка фигуры и оси: корректно используем переданный ax, не пересоздаём фигуру лишний раз
         if ax is None:
             fig = plt.figure(figsize=(12, 8))
             ax = fig.add_subplot(111)
@@ -135,22 +134,18 @@ class Net:
             create_new_figure = False
         ax.clear()
 
-        # Узлы входного слоя
         for i in range(net.inputs_count):
             G.add_node(f"I{i}", layer=0)
 
-        # Узлы скрытых слоёв (если есть)
         for layer_idx in range(net.hidden_layers_count):
             for neuron_idx in range(net.neurons_per_layer):
                 G.add_node(f"H{layer_idx}_{neuron_idx}", layer=layer_idx + 1)
 
-        # Узлы выходного слоя
         output_layer_index = net.hidden_layers_count + 1 if net.hidden_layers_count > 0 else 1
         for i in range(net.outputs_count):
             G.add_node(f"O{i}", layer=output_layer_index)
 
-        # Связи между слоями
-        # 1) Входы -> скрытый слой (если скрытые слои есть)
+
         if net.hidden_layers_count > 0:
             layer_weights[0] = []
             layer_edges[0] = []
@@ -162,7 +157,7 @@ class Net:
                         G.add_edge(f"I{i}", f"H0_{j}", weight=weight, layer=0)
                         layer_edges[0].append((f"I{i}", f"H0_{j}", weight))
 
-            # 2) Между скрытыми слоями (если их больше одного)
+
             if net.hidden_layers_count > 1:
                 for layer_idx in range(2, net.hidden_layers_count + 1):
                     layer_weights[layer_idx - 1] = []
@@ -182,7 +177,7 @@ class Net:
                                     (f"H{layer_idx - 2}_{i}", f"H{layer_idx - 1}_{j}", weight)
                                 )
 
-            # 3) Последний скрытый слой -> выходы
+
             last_layer_idx = net.hidden_layers_count
             layer_weights[last_layer_idx] = []
             layer_edges[last_layer_idx] = []
@@ -201,10 +196,8 @@ class Net:
                             (f"H{net.hidden_layers_count - 1}_{i}", f"O{j}", weight)
                         )
         else:
-            # Случай без скрытых слоёв: входы напрямую соединены с выходами
             layer_weights[0] = []
             layer_edges[0] = []
-            # В этом случае в Net слои: [inputs] + [outputs]
             for i in range(net.inputs_count):
                 for j in range(net.outputs_count):
                     weight = net.layers[1][j].inputs[i].weight
@@ -213,7 +206,6 @@ class Net:
                         G.add_edge(f"I{i}", f"O{j}", weight=weight, layer=0)
                         layer_edges[0].append((f"I{i}", f"O{j}", weight))
 
-        # Удаляем наиболее слабые связи на основе среднего веса, но не очищаем слой полностью
         edges_to_remove = []
         if filter_edges:
             for layer_idx, weights in layer_weights.items():
@@ -221,17 +213,14 @@ class Net:
                     avg_weight = np.mean(weights)
                     if layer_idx in layer_edges:
                         layer_edges_list = layer_edges[layer_idx]
-                        # Не удаляем единственное ребро в слое по среднему порогу
                         if len(layer_edges_list) <= 1:
                             continue
                         for u, v, weight in layer_edges_list:
-                            # Удаляем только связи явно слабее среднего
                             if abs(weight) < avg_weight:
                                 edges_to_remove.append((u, v))
 
         G.remove_edges_from(edges_to_remove)
 
-        # Раскладываем узлы по слоям
         if len(G.nodes()) > 0:
             pos = {}
             max_layer_index = output_layer_index

@@ -71,11 +71,10 @@ class App(QMainWindow):
         ]
         self.data = [img_to_data(img) for img in self.images]
 
-        # Создаём сеть по умолчанию
         self.recreate_net(update_graph=True)
 
     def on_params_changed(self):
-        # Только переcоздаём сеть, без немедленного перерисовывания графа
+
         self.recreate_net(update_graph=False)
 
     def recreate_net(self, update_graph: bool = False):
@@ -95,15 +94,14 @@ class App(QMainWindow):
         if not self.net:
             return
 
-        # Удаляем старый canvas, если был
+
         if self.canvas:
             self.graph_widget.layout().removeWidget(self.canvas)
             self.canvas.setParent(None)
             self.canvas.deleteLater()
             self.canvas = None
 
-        # Рисуем граф сети прямо в новой Figure и встраиваем её в canvas.
-        # Важно: отключаем фильтрацию рёбер, чтобы не пропадали связи к некоторым выходам.
+
         fig = self.net.make_graph(filter_edges=False)
         self.canvas = MplCanvas(self.graph_widget, width=4, height=3, dpi=72, fig=fig)
         self.graph_widget.layout().addWidget(self.canvas)
@@ -114,7 +112,7 @@ class App(QMainWindow):
             self.warn("Нет данных для обучения")
             return
 
-        # Обновляем сеть под текущие параметры, но граф перерисуем только в процессе
+
         self.recreate_net(update_graph=False)
 
         iterations = self.iterations_spin.value()
@@ -122,23 +120,23 @@ class App(QMainWindow):
             self.warn("Число эпох должно быть больше нуля")
             return
 
-        # Чтоб не делить на ноль и не обновлять граф слишком часто
-        graph_step = max(1, iterations // 20)
+
+        graph_step = max(1, iterations // 10)
 
         for i in range(iterations + 1):
             if self.stop_learn:
                 self.stop_learn = False
                 break
 
-            # Обновляем отображение номера эпохи как можно чаще
+
             self.epoch_label.setText(str(i))
             QApplication.processEvents()
 
-            # Обновляем граф раз в graph_step эпох
+
             if i % graph_step == 0:
                 self.update_graph()
 
-            # Обучаем на циклических данных
+
             idx = i % len(self.data)
             self.net.learn(self.data[idx], self.targets[idx])
 
@@ -149,11 +147,13 @@ class App(QMainWindow):
 
     def open_img(self):
         file_name, _ = QFileDialog.getOpenFileName(
-            self,  # родительское окно
-            "Выберите файл",  # заголовок окна
-            "",  # начальная директория
-            "*.png"  # фильтр файлов
+            self,
+            "Выберите файл",
+            "",
+            "*.png"
         )
+        if not file_name:
+            return
         img = Image.open(file_name)
         data = img_to_data(img)
         result = self.net.run(data)
